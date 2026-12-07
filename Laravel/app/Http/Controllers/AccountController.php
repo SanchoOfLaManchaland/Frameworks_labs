@@ -8,9 +8,17 @@ use Illuminate\Http\Request;
 
 class AccountController extends Controller
 {
-    public function index(): JsonResponse
+    use \App\Http\Controllers\Concerns\FiltersAndPaginates;
+
+    public function index(Request $request): JsonResponse
     {
-        return response()->json(['data' => Account::with('client')->get()]);
+        return $this->filterAndPaginate(
+            $request,
+            Account::with('client'),
+            like: ['account_number', 'currency'],
+            exact: ['id', 'client_id', 'balance'],
+            dates: ['created_at', 'updated_at'],
+        );
     }
 
     public function store(Request $request): JsonResponse

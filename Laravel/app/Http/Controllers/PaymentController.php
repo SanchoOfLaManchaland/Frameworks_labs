@@ -8,9 +8,16 @@ use Illuminate\Http\Request;
 
 class PaymentController extends Controller
 {
-    public function index(): JsonResponse
+    use \App\Http\Controllers\Concerns\FiltersAndPaginates;
+
+    public function index(Request $request): JsonResponse
     {
-        return response()->json(['data' => Payment::with(['loan', 'account'])->get()]);
+        return $this->filterAndPaginate(
+            $request,
+            Payment::with(['loan', 'account']),
+            exact: ['id', 'loan_id', 'account_id', 'amount'],
+            dates: ['paid_at', 'created_at', 'updated_at'],
+        );
     }
 
     public function store(Request $request): JsonResponse

@@ -12,11 +12,14 @@ use Symfony\Component\Routing\Attribute\Route;
 class AccountController extends BaseApiController
 {
     #[Route('', name: 'accounts_index', methods: ['GET'])]
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $items = $this->em->getRepository(Account::class)->findAll();
-
-        return $this->json(['data' => array_map(fn (Account $a) => $a->toArray(), $items)]);
+        return $this->paginate(
+            $request,
+            Account::class,
+            like: ['account_number' => 'accountNumber', 'currency' => 'currency'],
+            exact: ['id' => 'id', 'client_id' => 'client', 'balance' => 'balance'],
+        );
     }
 
     #[Route('/{id<\d+>}', name: 'accounts_show', methods: ['GET'])]

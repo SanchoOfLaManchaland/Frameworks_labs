@@ -11,11 +11,15 @@ use Symfony\Component\Routing\Attribute\Route;
 class ClientController extends BaseApiController
 {
     #[Route('', name: 'clients_index', methods: ['GET'])]
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $items = $this->em->getRepository(Client::class)->findAll();
-
-        return $this->json(['data' => array_map(fn (Client $c) => $c->toArray(), $items)]);
+        return $this->paginate(
+            $request,
+            Client::class,
+            like: ['first_name' => 'firstName', 'last_name' => 'lastName', 'email' => 'email', 'phone' => 'phone'],
+            exact: ['id' => 'id'],
+            dates: ['birth_date' => 'birthDate'],
+        );
     }
 
     #[Route('/{id<\d+>}', name: 'clients_show', methods: ['GET'])]

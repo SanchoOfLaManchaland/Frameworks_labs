@@ -13,11 +13,14 @@ use Symfony\Component\Routing\Attribute\Route;
 class PaymentController extends BaseApiController
 {
     #[Route('', name: 'payments_index', methods: ['GET'])]
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $items = $this->em->getRepository(Payment::class)->findAll();
-
-        return $this->json(['data' => array_map(fn (Payment $p) => $p->toArray(), $items)]);
+        return $this->paginate(
+            $request,
+            Payment::class,
+            exact: ['id' => 'id', 'loan_id' => 'loan', 'account_id' => 'account', 'amount' => 'amount'],
+            dates: ['paid_at' => 'paidAt'],
+        );
     }
 
     #[Route('/{id<\d+>}', name: 'payments_show', methods: ['GET'])]

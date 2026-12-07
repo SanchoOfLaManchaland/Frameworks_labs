@@ -11,11 +11,19 @@ use Symfony\Component\Routing\Attribute\Route;
 class LoanTypeController extends BaseApiController
 {
     #[Route('', name: 'loan_types_index', methods: ['GET'])]
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $items = $this->em->getRepository(LoanType::class)->findAll();
-
-        return $this->json(['data' => array_map(fn (LoanType $t) => $t->toArray(), $items)]);
+        return $this->paginate(
+            $request,
+            LoanType::class,
+            like: ['name' => 'name'],
+            exact: [
+                'id' => 'id',
+                'interest_rate' => 'interestRate',
+                'max_amount' => 'maxAmount',
+                'max_term_months' => 'maxTermMonths',
+            ],
+        );
     }
 
     #[Route('/{id<\d+>}', name: 'loan_types_show', methods: ['GET'])]

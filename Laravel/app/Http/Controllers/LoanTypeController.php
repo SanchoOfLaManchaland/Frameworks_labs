@@ -8,9 +8,17 @@ use Illuminate\Http\Request;
 
 class LoanTypeController extends Controller
 {
-    public function index(): JsonResponse
+    use \App\Http\Controllers\Concerns\FiltersAndPaginates;
+
+    public function index(Request $request): JsonResponse
     {
-        return response()->json(['data' => LoanType::withCount('loans')->get()]);
+        return $this->filterAndPaginate(
+            $request,
+            LoanType::withCount('loans'),
+            like: ['name'],
+            exact: ['id', 'interest_rate', 'max_amount', 'max_term_months'],
+            dates: ['created_at', 'updated_at'],
+        );
     }
 
     public function store(Request $request): JsonResponse
